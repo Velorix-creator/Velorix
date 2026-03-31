@@ -1,0 +1,680 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useState, useEffect } from 'react';
+import { 
+  Star, 
+  CheckCircle2, 
+  ShieldCheck, 
+  Truck, 
+  RotateCcw, 
+  ChevronDown, 
+  ChevronUp,
+  Flame,
+  Zap,
+  Battery,
+  User,
+  ShoppingBag,
+  Menu,
+  X,
+  ArrowRight
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+
+const LOGO_URL = "https://image2url.com/r2/default/images/1774966672187-fc84e640-bde7-4310-bde0-7e4e0cada0da.png";
+const PRODUCT_URL = "https://image2url.com/r2/default/images/1774966485952-a192bb78-d4b5-46df-8e81-e8340216e7d0.png";
+
+const REVIEWS = [
+  {
+    id: 1,
+    name: "Sarah M.",
+    rating: 5,
+    text: "I've tried everything for my chronic knee pain. This massager is the only thing that actually helps me walk comfortably again. The heat is amazing!",
+    date: "2 days ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user1/100/100",
+    productImage: "https://ae-pic-a1.aliexpress-media.com/kf/Sedb1109d7a3e47d9bf695d11a7e4f979v.jpg_960x960q75.jpg_.avif"
+  },
+  {
+    id: 2,
+    name: "James L.",
+    rating: 5,
+    text: "As a runner, recovery is key. I use my Velorix after every long run. It's portable enough to take to the gym too. Highly recommend for athletes.",
+    date: "1 week ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user2/100/100",
+    productImage: "https://ae-pic-a1.aliexpress-media.com/kf/Sed4a2399162649a3a5ecb9f2d3306ed6u.jpg_960x960q75.jpg_.avif"
+  },
+  {
+    id: 3,
+    name: "Robert K.",
+    rating: 4,
+    text: "My wife bought this for my arthritis. It's very easy to use even for someone my age. The vibration modes are quite powerful.",
+    date: "3 days ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user3/100/100",
+    productImage: "https://ae-pic-a1.aliexpress-media.com/kf/Af3bfd2e5faee4e9eb1f04bea88d37437D.jpg_960x960q75.jpg_.avif"
+  },
+  {
+    id: 4,
+    name: "Elena G.",
+    rating: 5,
+    text: "Finally something that works for my knee stiffness in the morning. I use it while having coffee and it makes a huge difference.",
+    date: "5 days ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user4/100/100"
+  },
+  {
+    id: 5,
+    name: "Mark P.",
+    rating: 5,
+    text: "Great product, the shipping was fast and the massage is very relaxing. I use it every evening after work.",
+    date: "1 day ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user5/100/100"
+  },
+  {
+    id: 6,
+    name: "Linda S.",
+    rating: 5,
+    text: "The best investment for my health this year. I can finally go for walks without pain. Thank you Velorix!",
+    date: "4 days ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user6/100/100"
+  },
+  {
+    id: 7,
+    name: "Thomas B.",
+    rating: 5,
+    text: "I was skeptical at first, but after just one week of use, my knee feels so much lighter. The vibration is very soothing.",
+    date: "6 days ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user7/100/100"
+  },
+  {
+    id: 8,
+    name: "Karen W.",
+    rating: 5,
+    text: "This has been a lifesaver for my post-surgery recovery. It helps reduce the swelling and the heat feels wonderful.",
+    date: "1 week ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user8/100/100"
+  },
+  {
+    id: 9,
+    name: "David H.",
+    rating: 4,
+    text: "Very solid build quality. It fits perfectly and stays in place. I use it while watching TV and it's very convenient.",
+    date: "2 weeks ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user9/100/100"
+  },
+  {
+    id: 10,
+    name: "Jennifer C.",
+    rating: 5,
+    text: "I bought one for myself and then one for my mother. We both love it. It's the best gift for anyone with joint issues.",
+    date: "3 weeks ago",
+    verified: true,
+    image: "https://picsum.photos/seed/user10/100/100"
+  }
+];
+
+const FAQS = [
+  {
+    question: "Is the VELORIX massager safe to use?",
+    answer: "Yes, it is completely safe. It uses gentle vibration and controlled heat therapy. However, if you have severe medical conditions or recent surgeries, we recommend consulting your doctor first."
+  },
+  {
+    question: "How long should I use it for each session?",
+    answer: "We recommend 15-20 minutes per session, 1-2 times a day. The device has an automatic shut-off timer for your safety."
+  },
+  {
+    question: "How long does shipping take?",
+    answer: "We offer free worldwide shipping. Orders typically arrive within 5-10 business days depending on your location."
+  },
+  {
+    question: "Who is this massager for?",
+    answer: "It's perfect for anyone suffering from knee pain, stiffness, arthritis, or athletes looking for faster recovery and improved circulation."
+  }
+];
+
+export default function App() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [showStickyBtn, setShowStickyBtn] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 600) {
+        setShowStickyBtn(true);
+      } else {
+        setShowStickyBtn(false);
+      }
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToPricing = () => {
+    const pricingSection = document.getElementById('pricing');
+    pricingSection?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100">
+      {/* Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <img src={LOGO_URL} alt="VELORIX Logo" className="h-8 w-auto" referrerPolicy="no-referrer" />
+          </div>
+          
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+            <a href="#features" className="hover:text-blue-600 transition-colors">Features</a>
+            <a href="#how-it-works" className="hover:text-blue-600 transition-colors">How it Works</a>
+            <a href="#reviews" className="hover:text-blue-600 transition-colors">Reviews</a>
+            <a href="#faq" className="hover:text-blue-600 transition-colors">FAQ</a>
+          </nav>
+
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={scrollToPricing}
+              className="hidden sm:flex items-center gap-2 bg-blue-900 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-blue-800 transition-all shadow-lg shadow-blue-900/20 active:scale-95"
+            >
+              Shop Now
+            </button>
+            <button className="md:hidden p-2 text-slate-600" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div 
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden bg-white border-b border-slate-100 overflow-hidden"
+            >
+              <div className="flex flex-col p-4 gap-4 text-slate-600 font-medium">
+                <a href="#features" onClick={() => setIsMenuOpen(false)}>Features</a>
+                <a href="#how-it-works" onClick={() => setIsMenuOpen(false)}>How it Works</a>
+                <a href="#reviews" onClick={() => setIsMenuOpen(false)}>Reviews</a>
+                <a href="#faq" onClick={() => setIsMenuOpen(false)}>FAQ</a>
+                <button 
+                  onClick={() => { setIsMenuOpen(false); scrollToPricing(); }}
+                  className="w-full bg-blue-900 text-white py-3 rounded-xl font-bold"
+                >
+                  Shop Now
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <main className="pt-16">
+        {/* Hero Section */}
+        <section className="relative overflow-hidden py-12 md:py-32 min-h-[80vh] flex items-center">
+          {/* Desktop Background Image */}
+          <div className="hidden md:block absolute inset-0 z-0">
+            <img 
+              src={PRODUCT_URL} 
+              alt="Background" 
+              className="w-full h-full object-cover opacity-100"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/60 to-transparent"></div>
+          </div>
+
+          <div className="max-w-7xl mx-auto px-4 relative z-10 w-full grid md:grid-cols-2 items-center gap-12">
+            <motion.div 
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="max-w-2xl text-center md:text-left"
+            >
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-6">
+                <Zap size={14} className="fill-blue-700" />
+                Next-Gen Pain Relief
+              </div>
+
+              {/* Mobile Normal Image - Moved under the badge */}
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                className="md:hidden mb-8"
+              >
+                <img 
+                  src={PRODUCT_URL} 
+                  alt="VELORIX Smart Knee Massager" 
+                  className="w-full h-auto drop-shadow-2xl rounded-3xl"
+                  referrerPolicy="no-referrer"
+                />
+              </motion.div>
+
+              <h1 className="text-4xl md:text-7xl font-extrabold text-slate-900 leading-tight mb-6">
+                Relieve Knee Pain in Minutes – <span className="text-blue-900">Anytime, Anywhere</span>
+              </h1>
+              <p className="text-lg md:text-xl text-slate-600 mb-8 max-w-xl mx-auto md:mx-0">
+                Experience the power of deep-tissue vibration and soothing heat therapy. Designed to eliminate stiffness, improve circulation, and get you back on your feet.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">
+                <button 
+                  onClick={scrollToPricing}
+                  className="w-full sm:w-auto bg-blue-900 text-white px-8 py-4 rounded-full text-lg font-bold hover:bg-blue-800 transition-all shadow-xl shadow-blue-900/30 flex items-center justify-center gap-2 group"
+                >
+                  Get Relief Today
+                  <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                </button>
+                <div className="flex items-center gap-2">
+                  <div className="flex -space-x-2">
+                    {[1,2,3,4].map(i => (
+                      <img key={i} src={`https://picsum.photos/seed/face${i}/40/40`} className="w-8 h-8 rounded-full border-2 border-white" alt="User" />
+                    ))}
+                  </div>
+                  <div className="text-xs font-medium text-slate-500">
+                    <span className="text-slate-900 font-bold">3,000+</span> happy customers
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Desktop Spacer/Column */}
+            <div className="hidden md:block"></div>
+          </div>
+        </section>
+
+        {/* Social Proof / Trust Bar */}
+        <section className="py-8 bg-slate-50 border-y border-slate-100">
+          <div className="max-w-7xl mx-auto px-4 flex flex-wrap justify-center gap-8 md:gap-16 items-center opacity-70 md:grayscale md:hover:grayscale-0 transition-all">
+            <div className="flex items-center gap-2 font-bold text-slate-900">
+              <ShieldCheck className="text-blue-900" /> FDA Cleared Tech
+            </div>
+            <div className="flex items-center gap-2 font-bold text-slate-900">
+              <Truck className="text-blue-900" /> Free Global Shipping
+            </div>
+            <div className="flex items-center gap-2 font-bold text-slate-900">
+              <RotateCcw className="text-blue-900" /> 30-Day Guarantee
+            </div>
+            <div className="flex items-center gap-1 text-yellow-500">
+              <Star size={18} fill="currentColor" />
+              <Star size={18} fill="currentColor" />
+              <Star size={18} fill="currentColor" />
+              <Star size={18} fill="currentColor" />
+              <Star size={18} fill="currentColor" />
+              <span className="ml-2 text-slate-900 font-bold">4.8/5 Rating</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Problem → Solution */}
+        <section className="py-20 bg-white">
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">Stop Living With Knee Pain</h2>
+              <p className="text-slate-600 max-w-2xl mx-auto">Knee issues can steal your freedom. Whether it's stairs, walking the dog, or playing sports, you deserve to move without limits.</p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+              <div className="space-y-6">
+                {[
+                  { title: "Chronic Knee Pain", desc: "Dull aches that never seem to go away." },
+                  { title: "Stiffness & Swelling", desc: "Difficulty bending or straightening your leg." },
+                  { title: "Poor Circulation", desc: "Cold knees and slow recovery after activity." }
+                ].map((item, i) => (
+                  <div key={i} className="flex gap-4 p-6 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold">!</div>
+                    <div>
+                      <h4 className="font-bold text-slate-900">{item.title}</h4>
+                      <p className="text-slate-600 text-sm">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="bg-blue-900 rounded-3xl p-8 md:p-12 text-white relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
+                <h3 className="text-2xl md:text-3xl font-bold mb-6">The VELORIX Advantage</h3>
+                <div className="space-y-6 relative z-10">
+                  {[
+                    { title: "Deep Vibration Massage", desc: "Targets muscle tissue to release tension instantly." },
+                    { title: "Infrared Heat Therapy", desc: "Penetrates deep to improve blood flow and healing." },
+                    { title: "Wireless Freedom", desc: "Use it while relaxing on the couch or at your desk." }
+                  ].map((item, i) => (
+                    <div key={i} className="flex gap-4">
+                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                        <CheckCircle2 size={16} />
+                      </div>
+                      <div>
+                        <h4 className="font-bold">{item.title}</h4>
+                        <p className="text-blue-200 text-sm">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <button 
+                  onClick={scrollToPricing}
+                  className="mt-8 w-full bg-white text-blue-900 py-4 rounded-xl font-bold hover:bg-blue-50 transition-colors"
+                >
+                  Experience It Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Features Section */}
+        <section id="features" className="py-20 bg-slate-50">
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">Premium Features</h2>
+              <p className="text-slate-600">Engineered for maximum comfort and effectiveness.</p>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+              {[
+                { icon: <Flame />, title: "3 Heat Levels", desc: "Adjustable up to 55°C" },
+                { icon: <Zap />, title: "Vibration Modes", desc: "Multiple intensity levels" },
+                { icon: <Battery />, title: "Long Battery", desc: "Up to 5 hours use" },
+                { icon: <ShieldCheck />, title: "Ergonomic", desc: "Fits all knee sizes" }
+              ].map((feature, i) => (
+                <div key={i} className="bg-white p-6 rounded-3xl border border-slate-100 text-center hover:shadow-xl transition-shadow group">
+                  <div className="w-12 h-12 bg-blue-50 text-blue-900 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                    {feature.icon}
+                  </div>
+                  <h4 className="font-bold text-slate-900 mb-1">{feature.title}</h4>
+                  <p className="text-xs text-slate-500">{feature.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section id="how-it-works" className="py-20 bg-white">
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">Relief in 3 Simple Steps</h2>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-12">
+              {[
+                { step: "01", title: "Wrap Around Knee", desc: "Secure the adjustable velcro straps for a snug, comfortable fit." },
+                { step: "02", title: "Choose Your Mode", desc: "Select your preferred heat and vibration settings on the touch panel." },
+                { step: "03", title: "Relax & Recover", desc: "Sit back and let Velorix do the work. Feel the tension melt away." }
+              ].map((item, i) => (
+                <div key={i} className="relative text-center">
+                  <div className="text-6xl font-black text-slate-100 absolute -top-8 left-1/2 -translate-x-1/2 z-0">{item.step}</div>
+                  <div className="relative z-10">
+                    <div className="w-16 h-16 bg-blue-900 text-white rounded-full flex items-center justify-center mx-auto mb-6 text-xl font-bold shadow-lg">
+                      {i + 1}
+                    </div>
+                    <h4 className="text-xl font-bold text-slate-900 mb-3">{item.title}</h4>
+                    <p className="text-slate-600">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Reviews */}
+        <section id="reviews" className="py-20 bg-slate-50 overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 mb-16">
+            <div className="text-center">
+              <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">What Our Customers Say</h2>
+              <div className="flex items-center justify-center gap-1 text-yellow-500 mb-2">
+                <Star fill="currentColor" />
+                <Star fill="currentColor" />
+                <Star fill="currentColor" />
+                <Star fill="currentColor" />
+                <Star fill="currentColor" />
+              </div>
+              <p className="text-slate-600">Join 3,000+ people who found relief with Velorix.</p>
+            </div>
+          </div>
+
+          {/* Infinite Marquee */}
+          <div className="relative flex overflow-x-hidden">
+            <motion.div 
+              className="flex gap-8 py-4"
+              animate={{ x: ["0%", "-50%"] }}
+              transition={{ 
+                duration: 40, 
+                repeat: Infinity, 
+                ease: "linear" 
+              }}
+            >
+              {[...REVIEWS, ...REVIEWS].map((review, idx) => (
+                <div 
+                  key={`${review.id}-${idx}`} 
+                  className={`flex-shrink-0 ${review.productImage ? 'w-[350px] md:w-[450px]' : 'w-[280px] md:w-[320px]'} bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col`}
+                >
+                  <div className="flex items-center gap-4 mb-6">
+                    <img src={review.image} alt={review.name} className="w-12 h-12 rounded-full object-cover" />
+                    <div>
+                      <div className="font-bold text-slate-900 flex items-center gap-1">
+                        {review.name}
+                        {review.verified && <CheckCircle2 size={14} className="text-blue-600 fill-blue-600 text-white" />}
+                      </div>
+                      <div className="text-xs text-slate-400">{review.date}</div>
+                    </div>
+                  </div>
+                  <div className="flex gap-1 text-yellow-500 mb-4">
+                    {[...Array(review.rating)].map((_, i) => <Star key={i} size={14} fill="currentColor" />)}
+                  </div>
+                  <p className="text-slate-600 italic mb-6">"{review.text}"</p>
+                  {review.productImage && (
+                    <div className="mt-auto">
+                      <img 
+                        src={review.productImage} 
+                        alt="Customer product photo" 
+                        className="w-full h-48 object-cover rounded-2xl border border-slate-100"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Offer / Pricing */}
+        <section id="pricing" className="py-20 bg-white">
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="text-center mb-16">
+              <div className="inline-block px-4 py-1 rounded-full bg-red-100 text-red-600 text-sm font-bold mb-4 animate-pulse">
+                LIMITED TIME OFFER: 50% OFF
+              </div>
+              <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">Choose Your Bundle</h2>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+              {/* Single Unit */}
+              <div className="border-2 border-slate-100 p-8 rounded-3xl hover:border-blue-200 transition-colors relative">
+                <h3 className="text-xl font-bold text-slate-900 mb-2">Single Unit</h3>
+                <p className="text-slate-500 text-sm mb-6">Perfect for personal use.</p>
+                <div className="flex items-baseline gap-2 mb-8">
+                  <span className="text-4xl font-black text-slate-900">$55.00</span>
+                  <span className="text-slate-400 line-through">$99.99</span>
+                </div>
+                <ul className="space-y-4 mb-8">
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 size={16} className="text-green-500" /> 1x Velorix Smart Massager
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 size={16} className="text-green-500" /> USB Charging Cable
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 size={16} className="text-green-500" /> User Manual
+                  </li>
+                </ul>
+                <button className="w-full py-4 rounded-xl border-2 border-blue-900 text-blue-900 font-bold hover:bg-blue-50 transition-colors">
+                  Add to Cart
+                </button>
+              </div>
+
+              {/* Bundle Unit */}
+              <div className="border-2 border-blue-900 p-8 rounded-3xl relative bg-blue-50/30">
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-blue-900 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+                  Best Seller
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 mb-2">Double Relief Bundle</h3>
+                <p className="text-slate-500 text-sm mb-6">Relief for both knees simultaneously.</p>
+                <div className="flex items-baseline gap-2 mb-8">
+                  <span className="text-4xl font-black text-slate-900">$79.99</span>
+                  <span className="text-slate-400 line-through">$199.98</span>
+                </div>
+                <ul className="space-y-4 mb-8">
+                  <li className="flex items-center gap-2 text-sm text-slate-600 font-bold">
+                    <CheckCircle2 size={16} className="text-green-500" /> 2x Velorix Smart Massagers
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 size={16} className="text-green-500" /> USB Charging Cable
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 size={16} className="text-green-500" /> Free Express Shipping
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-blue-700 font-bold">
+                    <CheckCircle2 size={16} className="text-blue-700" /> Save $120.00 Today
+                  </li>
+                </ul>
+                <button className="w-full py-4 rounded-xl bg-blue-900 text-white font-bold hover:bg-blue-800 transition-all shadow-xl shadow-blue-900/20 active:scale-95">
+                  Buy Bundle & Save
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Guarantee */}
+        <section className="py-16 bg-blue-900 text-white">
+          <div className="max-w-4xl mx-auto px-4 text-center">
+            <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-8">
+              <ShieldCheck size={40} className="text-blue-200" />
+            </div>
+            <h2 className="text-3xl font-bold mb-4">30-Day Risk-Free Guarantee</h2>
+            <p className="text-blue-100 mb-0">
+              We are so confident that Velorix will change your life that we offer a 30-day money-back guarantee. If you don't feel the relief, simply return it for a full refund. No questions asked.
+            </p>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section id="faq" className="py-20 bg-white">
+          <div className="max-w-3xl mx-auto px-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-12 text-center">Frequently Asked Questions</h2>
+            <div className="space-y-4">
+              {FAQS.map((faq, index) => (
+                <div key={index} className="border border-slate-100 rounded-2xl overflow-hidden">
+                  <button 
+                    className="w-full p-6 text-left flex justify-between items-center bg-slate-50/50 hover:bg-slate-50 transition-colors"
+                    onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  >
+                    <span className="font-bold text-slate-900">{faq.question}</span>
+                    {openFaq === index ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                  </button>
+                  <AnimatePresence>
+                    {openFaq === index && (
+                      <motion.div 
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="p-6 text-slate-600 border-t border-slate-100">
+                          {faq.answer}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="py-24 bg-slate-900 text-white relative overflow-hidden">
+          <div className="absolute inset-0 bg-blue-900/20 mix-blend-overlay"></div>
+          <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
+            <h2 className="text-4xl md:text-6xl font-black mb-8 leading-tight">Don’t Let Knee Pain <br />Slow You Down</h2>
+            <p className="text-xl text-slate-300 mb-12">Reclaim your mobility and start living pain-free today.</p>
+            <button 
+              onClick={scrollToPricing}
+              className="bg-white text-slate-900 px-12 py-5 rounded-full text-xl font-black hover:scale-105 transition-transform shadow-2xl shadow-white/10"
+            >
+              Order Your Velorix Now
+            </button>
+            <div className="mt-8 text-slate-400 text-sm">
+              Join 3,000+ happy customers worldwide
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-slate-50 py-12 border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-4 gap-12">
+          <div className="col-span-2">
+            <div className="flex items-center gap-2 mb-6">
+              <img src={LOGO_URL} alt="VELORIX Logo" className="h-6 w-auto" referrerPolicy="no-referrer" />
+              <span className="text-lg font-bold tracking-tighter text-blue-900 uppercase">VELORIX</span>
+            </div>
+            <p className="text-slate-500 text-sm max-w-sm">
+              Dedicated to providing innovative wellness solutions that help you live a more active, pain-free life. Our technology is designed with your recovery in mind.
+            </p>
+          </div>
+          <div>
+            <h4 className="font-bold text-slate-900 mb-6 uppercase text-xs tracking-widest">Quick Links</h4>
+            <ul className="space-y-4 text-sm text-slate-500">
+              <li><a href="#features" className="hover:text-blue-600 transition-colors">Features</a></li>
+              <li><a href="#how-it-works" className="hover:text-blue-600 transition-colors">How it Works</a></li>
+              <li><a href="#reviews" className="hover:text-blue-600 transition-colors">Reviews</a></li>
+              <li><a href="#faq" className="hover:text-blue-600 transition-colors">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-bold text-slate-900 mb-6 uppercase text-xs tracking-widest">Support</h4>
+            <ul className="space-y-4 text-sm text-slate-500">
+              <li><a href="#" className="hover:text-blue-600 transition-colors">Contact Us</a></li>
+              <li><a href="#" className="hover:text-blue-600 transition-colors">Shipping Policy</a></li>
+              <li><a href="#" className="hover:text-blue-600 transition-colors">Refund Policy</a></li>
+              <li><a href="#" className="hover:text-blue-600 transition-colors">Privacy Policy</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-slate-200 text-center text-slate-400 text-xs">
+          © {new Date().getFullYear()} VELORIX Wellness. All rights reserved.
+        </div>
+      </footer>
+
+      {/* Sticky Mobile Buy Button */}
+      <AnimatePresence>
+        {showStickyBtn && (
+          <motion.div 
+            initial={{ y: 100 }}
+            animate={{ y: 0 }}
+            exit={{ y: 100 }}
+            className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-white/80 backdrop-blur-md border-t border-slate-100 sm:hidden"
+          >
+            <button 
+              onClick={scrollToPricing}
+              className="w-full bg-blue-900 text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl shadow-blue-900/20"
+            >
+              <ShoppingBag size={20} />
+              Get Relief Now - 50% OFF
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
